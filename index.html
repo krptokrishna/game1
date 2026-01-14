@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Cricket Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>Bat Ball Stump</h1>
+      <p class="subtitle">Tap a choice and beat the computer ⚡</p>
+    </header>
+
+    <div class="scoreboard">
+      <div id="score" class="score-badge">Score:Won:0, Lost:0, Tie:0</div>
+      <button id="reset-btn" class="btn reset-btn" onclick="localStorage.clear(); resetScore();">Reset</button>
+    </div>
+
+    <main class="main">
+      <div class="choices" role="group" aria-label="Choices">
+        <button class="choice-button" data-choice="Bat" onclick="const computerChoice = generateComputerChoice(); const resultMsg = getResult('Bat', computerChoice); showResult('Bat', computerChoice, resultMsg); animateSelection('Bat', computerChoice, resultMsg);">
+          <img src="images/bat.png" alt="Bat Image" class="choice-image">  
+          <span class="label">Bat</span>
+        </button>
+
+        <button class="choice-button" data-choice="Ball" onclick="const computerChoice = generateComputerChoice(); const resultMsg = getResult('Ball', computerChoice); showResult('Ball', computerChoice, resultMsg); animateSelection('Ball', computerChoice, resultMsg);">
+          <img src="images/ball.png" alt="Ball Image" class="choice-image">  
+          <span class="label">Ball</span>
+        </button>
+
+        <button class="choice-button" data-choice="Stump" onclick="const computerChoice = generateComputerChoice(); const resultMsg = getResult('Stump', computerChoice); showResult('Stump', computerChoice, resultMsg); animateSelection('Stump', computerChoice, resultMsg);">
+          <img src="images/stump.png" alt="Stump Image" class="choice-image">
+          <span class="label">Stump</span>
+        </button>
+      </div>
+
+      <div class="results">
+        <div id="user-move" class="result-text"></div>
+        <div id="computer-move" class="result-text"></div>
+        <div id="result" class="result-main"></div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+        <small>Made with ♥ — Enjoy!</small>
+        <button class="btn about-btn" onclick="openAbout()">About</button>
+      </div>
+
+      <div id="about-modal" class="modal" aria-hidden="true" role="dialog" aria-labelledby="about-title">
+        <div class="modal-content" role="document">
+          <button class="modal-close" aria-label="Close about" onclick="closeAbout()">×</button>
+          <div class="about-card">
+            <div class="avatar">K</div>
+            <h3 id="about-title">Kavi</h3>
+            <p class="about-bio">I build fun web games and UI experiments. I love cricket, code, and neat design. Edit this bio in <code>index.html</code>.</p>
+            <div class="about-links">
+              <a href="#" target="_blank" rel="noopener">GitHub</a>
+              <a href="#" target="_blank" rel="noopener">Portfolio</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    let scoreStr = localStorage.getItem('Score');
+    let score;
+    resetScore(scoreStr);
+
+    function resetScore(scoreStr) {
+      score = scoreStr ? JSON.parse(scoreStr) : {
+        win: 0,
+        lost: 0,
+        tie: 0,
+      };
+
+      score.displayScore = function() {
+        return `Score:Won:${score.win}, Lost:${score.lost}, Tie: ${score.tie}`;
+      };
+
+      // clear any highlight classes
+      document.querySelectorAll('.choice-button').forEach(b => b.classList.remove('selected','computer'));
+      const resultEl = document.querySelector('#result');
+      resultEl.classList.remove('win','lose','tie');
+
+      showResult();
+    }
+
+    function generateComputerChoice() {
+      //This will generate random number between 0 and 3
+      let randomNumber = Math.random() * 3;
+      if (randomNumber > 0 && randomNumber <= 1) {
+        return 'Bat';
+      } else if (randomNumber > 1 && randomNumber <= 2) {
+        return 'Ball';
+      } else {
+        return 'Stump'
+      }
+    }
+
+    function getResult(userMove, computerMove) {
+      if (userMove === 'Bat') {
+        if (computerMove === 'Ball') {
+          score.win++;
+          return 'User won.';
+        } else if (computerMove === 'Bat') {
+          score.tie++;
+          return `It's a tie`;
+        } else if (computerMove === 'Stump') {
+          score.lost++;
+          return 'Computer has won';
+        }
+      } else if (userMove === 'Ball') {
+        if (computerMove === 'Ball') {
+          score.tie++;
+          return `It's a tie`;
+        } else if (computerMove === 'Bat') {
+          score.lost++;
+          return 'Computer has won';
+        } else if (computerMove === 'Stump') {
+          score.win++;
+          return 'User won.';
+        }
+      } else {
+        if (computerMove === 'Ball') {
+          score.lost++;
+          return 'Computer has won';
+        } else if (computerMove === 'Bat') {
+          score.win++;
+          return 'User won.';
+        } else if (computerMove === 'Stump') {
+          score.tie++;
+          return `It's a tie`;
+        }
+      }
+    }
+
+    function showResult(userMove, computerMove, result) {
+      localStorage.setItem('Score', JSON.stringify(score));
+      
+      document.querySelector('#user-move').innerText = 
+        userMove ? `You have chosen ${userMove}` : '';
+      
+      document.querySelector('#computer-move').innerText =
+        computerMove ? `Computer choice is ${computerMove}` : '';
+      
+      document.querySelector('#result').innerText = result || '';
+
+      document.querySelector('#score').innerText = score.displayScore();
+
+      // color result
+      const resultEl = document.querySelector('#result');
+      resultEl.classList.remove('win','lose','tie');
+      if (result) {
+        if (result.toLowerCase().includes('user')) resultEl.classList.add('win');
+        else if (result.toLowerCase().includes('computer')) resultEl.classList.add('lose');
+        else resultEl.classList.add('tie');
+      }
+    }
+
+    function animateSelection(userMove, computerMove, result) {
+      // clear previous highlights
+      document.querySelectorAll('.choice-button').forEach(b => b.classList.remove('selected','computer'));
+
+      const userBtn = document.querySelector(`.choice-button[data-choice="${userMove}"]`);
+      const compBtn = document.querySelector(`.choice-button[data-choice="${computerMove}"]`);
+
+      if (userBtn) userBtn.classList.add('selected');
+      if (compBtn) compBtn.classList.add('computer');
+
+      // a short animation then clear (keeps result colors visible)
+      setTimeout(() => {
+        if (userBtn) userBtn.classList.remove('selected');
+        if (compBtn) compBtn.classList.remove('computer');
+      }, 900);
+    }
+
+    /* About modal controls */
+    function openAbout() {
+      const modal = document.getElementById('about-modal');
+      if (!modal) return;
+      modal.setAttribute('aria-hidden', 'false');
+      modal.classList.add('open');
+      // focus the close button for accessibility
+      const btn = modal.querySelector('.modal-close');
+      if (btn) btn.focus();
+    }
+
+    function closeAbout() {
+      const modal = document.getElementById('about-modal');
+      if (!modal) return;
+      modal.setAttribute('aria-hidden', 'true');
+      modal.classList.remove('open');
+    }
+
+    // close on ESC
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeAbout();
+    });
+
+    // click outside content to close
+    document.getElementById('about-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'about-modal') closeAbout();
+    });
+
+  </script>
+</body>
+</html>
